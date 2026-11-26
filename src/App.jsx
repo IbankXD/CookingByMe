@@ -1,5 +1,5 @@
 import React from 'react';
-import { BrowserRouter, Routes, Route, Navigate, Outlet } from 'react-router-dom';
+import { HashRouter, Routes, Route, Navigate, Outlet } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { RecipeProvider } from './context/RecipeContext';
 import ProtectedRoute from './components/ProtectedRoute';
@@ -44,7 +44,7 @@ export default function App() {
     return (
         <AuthProvider>
             <RecipeProvider>
-                <BrowserRouter>
+                <HashRouter>
                     <Routes>
                         {/* Public Route */}
                         <Route path="/login" element={<AuthPage />} />
@@ -77,7 +77,7 @@ export default function App() {
                         {/* Fallback */}
                         <Route path="*" element={<Navigate to="/" replace />} />
                     </Routes>
-                </BrowserRouter>
+                </HashRouter>
             </RecipeProvider>
         </AuthProvider>
     );
