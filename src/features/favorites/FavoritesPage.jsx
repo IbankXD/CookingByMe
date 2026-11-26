@@ -9,50 +9,67 @@ export default function FavoritesPage() {
 
     return (
         <div className="favorites-page">
-            <div className="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+            <div className="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2.5">
                 <div>
-                    <h2 className="fw-bold mb-1">
-                        <i className="fas fa-heart text-danger me-2"></i> รายการโปรดของฉัน
+                    <h2 className="fw-extrabold mb-1 d-flex align-items-center gap-2" style={{ letterSpacing: '-0.02em' }}>
+                        <i className="fas fa-heart text-danger"></i>
+                        <span>รายการโปรดของฉัน</span>
                     </h2>
-                    <p className="text-muted mb-0">เมนูอาหารที่คุณบันทึกไว้สำหรับมื้อพิเศษ</p>
+                    <p className="text-muted mb-0 small">เมนูอาหารจานโปรดที่คุณบันทึกไว้สำหรับเข้าครัว ({favoriteRecipes.length} รายการ)</p>
                 </div>
-                <Link to="/recipes" className="btn btn-outline-primary rounded-pill px-4 btn-sm">
-                    ค้นหาสูตรเพิ่ม
+                <Link to="/recipes" className="btn btn-secondary-light rounded-pill px-4 btn-sm fw-bold">
+                    ค้นหาสูตรอาหารเพิ่ม
                 </Link>
             </div>
 
             {favoriteRecipes.length > 0 ? (
                 <div className="row g-4">
                     {favoriteRecipes.map(recipe => (
-                        <div key={recipe.id} className="col-md-6 col-lg-4">
-                            <div className="card recipe-card h-100 shadow-sm border-0 d-flex flex-column overflow-hidden">
-                                <Link to={`/recipes/${recipe.id}`} className="text-decoration-none">
-                                    <div style={{ height: '200px', width: '100%', overflow: 'hidden' }}>
-                                        {recipe.image && recipe.image.startsWith('http') ? (
+                        <div key={recipe.id} className="col-12 col-sm-6 col-lg-4">
+                            <div className="card recipe-card h-100">
+                                <div className="recipe-image-wrap">
+                                    <Link to={`/recipes/${recipe.id}`}>
+                                        {recipe.image && (recipe.image.startsWith('http') || recipe.image.startsWith('data:image')) ? (
                                             <img 
                                                 src={recipe.image} 
                                                 alt={recipe.title} 
-                                                className="w-100 h-100 object-fit-cover transition-all"
-                                                style={{ objectFit: 'cover' }}
-                                            />
-                                        ) : recipe.image && recipe.image.startsWith('data:image') ? (
-                                            <img 
-                                                src={recipe.image} 
-                                                alt={recipe.title} 
-                                                className="w-100 h-100 object-fit-cover transition-all"
-                                                style={{ objectFit: 'cover' }}
+                                                loading="lazy"
                                             />
                                         ) : (
-                                            <div className="recipe-image h-100">
+                                            <div className="recipe-image-fallback">
                                                 {recipe.image || recipe.emoji || '🍽️'}
                                             </div>
                                         )}
-                                    </div>
-                                </Link>
+                                    </Link>
 
-                                <div className="card-body d-flex flex-column p-4">
+                                    {/* Floating Rating */}
+                                    <div className="badge-floating-rating">
+                                        <i className="fas fa-star text-warning"></i>
+                                        <span>{recipe.rating.toFixed(1)}</span>
+                                    </div>
+
+                                    {/* Remove Favorite Button */}
+                                    <button
+                                        className="btn-floating-fav is-fav"
+                                        onClick={() => toggleFavorite(recipe.id)}
+                                        title="ลบออกจากรายการโปรด"
+                                        aria-label="ลบออกจากรายการโปรด"
+                                    >
+                                        <i className="fas fa-heart-broken text-danger"></i>
+                                    </button>
+                                </div>
+
+                                <div className="card-body p-3.5 d-flex flex-column">
+                                    <div className="mb-2 d-flex flex-wrap gap-1">
+                                        {recipe.tags.slice(0, 2).map(tag => (
+                                            <span key={tag} className="tag-pill" style={{ fontSize: '0.7rem', padding: '0.2rem 0.55rem' }}>
+                                                {tag}
+                                            </span>
+                                        ))}
+                                    </div>
+
                                     <h5 className="card-title fw-bold mb-1">
-                                        <Link to={`/recipes/${recipe.id}`} className="text-dark text-decoration-none">
+                                        <Link to={`/recipes/${recipe.id}`} className="text-dark text-decoration-none hover-primary">
                                             {recipe.title}
                                         </Link>
                                     </h5>
@@ -60,36 +77,20 @@ export default function FavoritesPage() {
                                         {recipe.description}
                                     </p>
 
-                                    <div className="mb-3">
-                                        {recipe.tags.map(tag => (
-                                            <span key={tag} className="tag me-1">{tag}</span>
-                                        ))}
-                                    </div>
-
                                     <div className="d-flex justify-content-between align-items-center mt-auto pt-3 border-top">
-                                        <div className="rating small">
-                                            {[...Array(5)].map((_, i) => (
-                                                <i key={i} className={`fas fa-star ${i < Math.floor(recipe.rating) ? 'text-warning' : 'text-muted'}`}></i>
-                                            ))}
-                                            <span className="ms-1 fw-bold">({recipe.rating.toFixed(1)})</span>
+                                        <div className="d-flex align-items-center gap-1.5 text-muted small" style={{ fontSize: '0.78rem' }}>
+                                            <i className="fas fa-utensils text-primary opacity-75"></i>
+                                            <span>{recipe.ingredients.length} วัตถุดิบ</span>
                                         </div>
 
-                                        <div className="d-flex gap-2">
-                                            <button
-                                                className="btn btn-sm btn-danger rounded-circle"
-                                                style={{ width: '34px', height: '34px' }}
-                                                onClick={() => toggleFavorite(recipe.id)}
-                                                title="ลบออกจากรายการโปรด"
-                                            >
-                                                <i className="fas fa-heart-broken"></i>
-                                            </button>
-                                            <Link
-                                                to={`/recipes/${recipe.id}`}
-                                                className="btn btn-sm btn-primary rounded-pill px-3"
-                                            >
-                                                ดูวิธีทำ
-                                            </Link>
-                                        </div>
+                                        <Link
+                                            to={`/recipes/${recipe.id}`}
+                                            className="btn btn-sm btn-primary px-3 d-inline-flex align-items-center gap-1.5"
+                                            style={{ fontSize: '0.825rem' }}
+                                        >
+                                            <span>ดูวิธีทำ</span>
+                                            <i className="fas fa-arrow-right" style={{ fontSize: '0.7rem' }}></i>
+                                        </Link>
                                     </div>
                                 </div>
                             </div>
@@ -97,12 +98,12 @@ export default function FavoritesPage() {
                     ))}
                 </div>
             ) : (
-                <div className="text-center py-5 bg-white rounded-4 shadow-sm p-4">
-                    <span style={{ fontSize: '3.5rem' }}>❤️‍🩹</span>
-                    <h4 className="text-muted mt-3">ยังไม่มีสูตรในรายการโปรด</h4>
-                    <p className="text-muted small mb-4">กดไอคอนรูปหัวใจที่เมนูไหนก็ได้ เพื่อบันทึกเป็นเมนูโปรดของคุณ</p>
-                    <Link to="/" className="btn btn-primary rounded-pill px-4">
-                        ไปเลือกดูสูตรอาหาร
+                <div className="text-center py-5 bg-white rounded-4 border p-5 shadow-sm">
+                    <span style={{ fontSize: '4rem' }}>❤️‍🩹</span>
+                    <h4 className="fw-bold text-dark mt-3 mb-1">ยังไม่มีสูตรในรายการโปรด</h4>
+                    <p className="text-muted small mb-4">กดไอคอนรูปหัวใจที่สูตรอาหารใดก็ได้ เพื่อบันทึกเป็นเมนูโปรดของคุณ</p>
+                    <Link to="/" className="btn btn-primary rounded-pill px-4 fw-bold">
+                        ไปเลือกดูสูตรอาหารทั้งหมด
                     </Link>
                 </div>
             )}

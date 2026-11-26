@@ -41,8 +41,9 @@ export default function RecipeDetailPage() {
     if (!recipe) {
         return (
             <div className="text-center py-5">
-                <h3>ไม่พบสูตรอาหารที่คุณกำลังค้นหา</h3>
-                <Link to="/recipes" className="btn btn-primary mt-3">กลับไปหน้ารวมสูตร</Link>
+                <span style={{ fontSize: '4rem' }}>🍽️</span>
+                <h3 className="fw-bold mt-3">ไม่พบสูตรอาหารที่คุณกำลังค้นหา</h3>
+                <Link to="/recipes" className="btn btn-primary rounded-pill mt-3 px-4">กลับไปหน้ารวมสูตร</Link>
             </div>
         );
     }
@@ -54,7 +55,6 @@ export default function RecipeDetailPage() {
         const ratio = servings / baseServings;
         if (ratio === 1) return ingredientStr;
 
-        // Matches numbers, decimals, or fractions e.g., "300", "2.5", "1/2"
         return ingredientStr.replace(/(\d+(\.\d+)?|\d+\/\d+)/g, (match) => {
             if (match.includes('/')) {
                 const [numerator, denominator] = match.split('/').map(Number);
@@ -78,26 +78,35 @@ export default function RecipeDetailPage() {
 
     return (
         <div className="recipe-detail-page">
-            {/* Header Breadcrumb & Back */}
-            <div className="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
-                <button className="btn btn-outline-secondary btn-sm rounded-pill px-3" onClick={() => navigate(-1)}>
-                    <i className="fas fa-arrow-left me-1"></i> ย้อนกลับ
+            {/* Header Breadcrumb & Actions */}
+            <div className="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2.5">
+                <button 
+                    className="btn btn-secondary-light btn-sm d-inline-flex align-items-center gap-1.5"
+                    onClick={() => navigate(-1)}
+                >
+                    <i className="fas fa-chevron-left" style={{ fontSize: '0.75rem' }}></i>
+                    <span>ย้อนกลับ</span>
                 </button>
-                <div className="d-flex gap-2">
+
+                <div className="d-flex gap-2 align-items-center">
                     <button 
-                        className="btn btn-warning rounded-pill px-4 fw-bold shadow-sm d-flex align-items-center gap-2"
+                        className="btn btn-cooking-mode d-inline-flex align-items-center gap-2"
                         onClick={() => setIsCookingModeOpen(true)}
                     >
                         <i className="fas fa-fire-burner"></i>
-                        เริ่มทำอาหาร (Cooking Mode)
+                        <span>เริ่มทำอาหาร (Cooking Mode)</span>
                     </button>
+
                     {currentUser && currentUser.role === 'member' && (
                         <button
-                            className={`btn rounded-pill px-3 ${isFavorite ? 'btn-danger' : 'btn-outline-danger'}`}
+                            className={`btn rounded-pill px-3.5 d-inline-flex align-items-center gap-1.5 ${
+                                isFavorite ? 'btn-danger' : 'btn-outline-danger'
+                            }`}
                             onClick={() => toggleFavorite(recipe.id)}
+                            style={{ fontWeight: 600, fontSize: '0.875rem' }}
                         >
-                            <i className={`fas fa-heart me-1`}></i>
-                            {isFavorite ? 'อยู่ในรายการโปรด' : 'เพิ่มในรายการโปรด'}
+                            <i className="fas fa-heart"></i>
+                            <span className="d-none d-sm-inline">{isFavorite ? 'อยู่ในรายการโปรด' : 'บันทึกโปรด'}</span>
                         </button>
                     )}
                 </div>
@@ -106,10 +115,10 @@ export default function RecipeDetailPage() {
             <div className="row g-4">
                 {/* Left Column: Media & Ingredients */}
                 <div className="col-lg-7">
-                    {/* Hero Image / Banner */}
-                    <div className="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
-                        <div style={{ height: '320px', width: '100%', position: 'relative' }}>
-                            {recipe.image && recipe.image.startsWith('http') ? (
+                    {/* Hero Image Card */}
+                    <div className="card border-0 rounded-4 overflow-hidden shadow-sm mb-4">
+                        <div style={{ height: '340px', width: '100%', position: 'relative', backgroundColor: '#F1F5F9' }}>
+                            {recipe.image && (recipe.image.startsWith('http') || recipe.image.startsWith('data:image')) ? (
                                 <img 
                                     src={recipe.image} 
                                     alt={recipe.title} 
@@ -117,70 +126,83 @@ export default function RecipeDetailPage() {
                                     style={{ objectFit: 'cover' }}
                                 />
                             ) : (
-                                <div className="recipe-image h-100" style={{ fontSize: '5rem' }}>
+                                <div className="recipe-image-fallback h-100" style={{ fontSize: '5.5rem' }}>
                                     {recipe.image || recipe.emoji || '🍽️'}
                                 </div>
                             )}
+
+                            {/* Floating bottom gradient bar */}
                             <div 
                                 className="position-absolute bottom-0 start-0 w-100 p-4" 
-                                style={{ background: 'linear-gradient(to top, rgba(0,0,0,0.8) 0%, transparent 100%)', color: 'white' }}
+                                style={{ background: 'linear-gradient(to top, rgba(15, 23, 42, 0.9) 0%, rgba(15, 23, 42, 0.4) 60%, transparent 100%)', color: 'white' }}
                             >
-                                <h1 className="fw-bold mb-1">{recipe.title}</h1>
-                                <p className="mb-2 text-white-50">{recipe.description}</p>
+                                <h1 className="fw-extrabold mb-1.5 text-white" style={{ letterSpacing: '-0.02em' }}>{recipe.title}</h1>
+                                <p className="mb-2 text-white-50 small" style={{ maxWidth: '90%' }}>{recipe.description}</p>
+                                
                                 <div className="d-flex align-items-center gap-3">
-                                    <div className="rating">
-                                        {[...Array(5)].map((_, i) => (
-                                            <i key={i} className={`fas fa-star ${i < Math.floor(recipe.rating) ? 'text-warning' : 'text-secondary'}`}></i>
-                                        ))}
-                                        <span className="ms-1 text-white fw-bold">({recipe.rating.toFixed(1)})</span>
+                                    <div className="d-flex align-items-center gap-1 text-warning fw-bold small">
+                                        <i className="fas fa-star"></i>
+                                        <span>{recipe.rating.toFixed(1)}</span>
+                                        <span className="text-white-50">({recipe.reviews?.length || 0} รีวิว)</span>
                                     </div>
-                                    <small className="text-white-50">โดย {recipe.author}</small>
+                                    <span className="text-white-50">•</span>
+                                    <small className="text-white-50">สูตรโดย <strong>{recipe.author}</strong></small>
                                 </div>
                             </div>
                         </div>
                     </div>
 
-                    {/* Tags */}
-                    <div className="mb-4">
+                    {/* Tag Pills */}
+                    <div className="mb-4 d-flex flex-wrap gap-1.5">
                         {recipe.tags.map(tag => (
-                            <span key={tag} className="tag me-1 px-3 py-1 rounded-pill">{tag}</span>
+                            <span key={tag} className="tag-pill px-3 py-1">
+                                #{tag}
+                            </span>
                         ))}
                     </div>
 
                     {/* Portion Calculator & Ingredients */}
-                    <div className="card border-0 shadow-sm rounded-4 mb-4">
+                    <div className="card border-0 rounded-4 shadow-sm mb-4" style={{ background: '#FFFFFF', border: '1px solid #E2E8F0' }}>
                         <div className="card-body p-4">
-                            <div className="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-                                <h4 className="fw-bold mb-0">
-                                    <i className="fas fa-carrot text-danger me-2"></i> วัตถุดิบ
+                            <div className="d-flex justify-content-between align-items-center mb-3.5 flex-wrap gap-2">
+                                <h4 className="fw-bold mb-0 d-flex align-items-center gap-2">
+                                    <i className="fas fa-carrot" style={{ color: '#EA580C' }}></i> 
+                                    <span>วัตถุดิบ</span>
                                 </h4>
                                 
-                                {/* Portion Selector */}
-                                <div className="d-flex align-items-center gap-2 bg-light p-1 px-3 rounded-pill border">
-                                    <small className="text-muted fw-bold">สัดส่วนสำหรับ:</small>
+                                {/* Portion Selector Pill */}
+                                <div className="d-flex align-items-center gap-2 px-3 py-1 rounded-pill" style={{ background: '#FFF7ED', border: '1px solid #FED7AA' }}>
+                                    <small className="text-muted fw-bold" style={{ fontSize: '0.8rem' }}>สัดส่วนสำหรับ:</small>
                                     <button 
-                                        className="btn btn-sm btn-outline-secondary rounded-circle"
-                                        style={{ width: '28px', height: '28px', padding: 0 }}
+                                        className="btn btn-sm btn-light rounded-circle shadow-xs border d-flex align-items-center justify-content-center"
+                                        style={{ width: '26px', height: '26px', padding: 0 }}
                                         onClick={() => setServings(prev => Math.max(1, prev - 1))}
+                                        title="ลดสัดส่วน"
                                     >
-                                        -
+                                        <i className="fas fa-minus" style={{ fontSize: '0.65rem' }}></i>
                                     </button>
-                                    <span className="fw-bold px-2 text-primary">{servings} ที่</span>
+                                    <span className="fw-bold text-dark px-1.5" style={{ fontSize: '0.9rem' }}>{servings} ที่</span>
                                     <button 
-                                        className="btn btn-sm btn-outline-secondary rounded-circle"
-                                        style={{ width: '28px', height: '28px', padding: 0 }}
+                                        className="btn btn-sm btn-light rounded-circle shadow-xs border d-flex align-items-center justify-content-center"
+                                        style={{ width: '26px', height: '26px', padding: 0 }}
                                         onClick={() => setServings(prev => prev + 1)}
+                                        title="เพิ่มสัดส่วน"
                                     >
-                                        +
+                                        <i className="fas fa-plus" style={{ fontSize: '0.65rem' }}></i>
                                     </button>
                                 </div>
                             </div>
 
                             <ul className="list-group list-group-flush">
                                 {recipe.ingredients.map((ingredient, index) => (
-                                    <li key={index} className="list-group-item d-flex align-items-center px-0 py-2 border-light">
-                                        <i className="fas fa-check-circle text-success me-2 fs-5"></i>
-                                        <span className="fs-6">{scaleIngredient(ingredient)}</span>
+                                    <li key={index} className="list-group-item d-flex align-items-center px-0 py-2.5 border-light">
+                                        <div 
+                                            className="d-flex align-items-center justify-content-center rounded-circle me-3"
+                                            style={{ width: '24px', height: '24px', background: '#ECFDF5', color: '#059669', flexShrink: 0 }}
+                                        >
+                                            <i className="fas fa-check" style={{ fontSize: '0.7rem' }}></i>
+                                        </div>
+                                        <span className="text-dark" style={{ fontSize: '0.95rem' }}>{scaleIngredient(ingredient)}</span>
                                     </li>
                                 ))}
                             </ul>
@@ -191,67 +213,82 @@ export default function RecipeDetailPage() {
                 {/* Right Column: Instructions & Reviews */}
                 <div className="col-lg-5">
                     {/* Instructions */}
-                    <div className="card border-0 shadow-sm rounded-4 mb-4">
+                    <div className="card border-0 rounded-4 shadow-sm mb-4" style={{ background: '#FFFFFF', border: '1px solid #E2E8F0' }}>
                         <div className="card-body p-4">
                             <div className="d-flex justify-content-between align-items-center mb-3">
-                                <h4 className="fw-bold mb-0">
-                                    <i className="fas fa-list-ol text-primary me-2"></i> ขั้นตอนการทำ
+                                <h4 className="fw-bold mb-0 d-flex align-items-center gap-2">
+                                    <i className="fas fa-list-check text-primary"></i> 
+                                    <span>ขั้นตอนการปรุง</span>
                                 </h4>
                                 <button 
-                                    className="btn btn-sm btn-outline-primary rounded-pill"
+                                    className="btn btn-sm btn-outline-primary rounded-pill px-3"
                                     onClick={() => setIsCookingModeOpen(true)}
                                 >
                                     <i className="fas fa-expand me-1"></i> โหมดเต็มจอ
                                 </button>
                             </div>
-                            <ol className="list-group list-group-numbered list-group-flush">
+                            
+                            <div className="d-flex flex-column gap-3">
                                 {recipe.instructions.map((instruction, index) => (
-                                    <li key={index} className="list-group-item px-0 py-3 border-light">
-                                        <span className="ms-2">{instruction}</span>
-                                    </li>
+                                    <div key={index} className="d-flex gap-3 p-2.5 rounded-3" style={{ background: '#F8FAFC' }}>
+                                        <div 
+                                            className="rounded-circle d-flex align-items-center justify-content-center fw-bold flex-shrink-0"
+                                            style={{ width: '28px', height: '28px', background: '#FFEDD5', color: '#EA580C', fontSize: '0.825rem' }}
+                                        >
+                                            {index + 1}
+                                        </div>
+                                        <p className="mb-0 text-dark small" style={{ lineHeight: 1.55 }}>
+                                            {instruction}
+                                        </p>
+                                    </div>
                                 ))}
-                            </ol>
+                            </div>
                         </div>
                     </div>
 
-                    {/* Reviews & Ratings */}
-                    <div className="card border-0 shadow-sm rounded-4">
+                    {/* Reviews & Ratings Card */}
+                    <div className="card border-0 rounded-4 shadow-sm" style={{ background: '#FFFFFF', border: '1px solid #E2E8F0' }}>
                         <div className="card-body p-4">
-                            <h5 className="fw-bold mb-3 d-flex justify-content-between align-items-center">
-                                <span>รีวิวและความเห็น ({recipe.reviews?.length || 0})</span>
-                                <span className="badge bg-warning text-dark">
-                                    <i className="fas fa-star me-1"></i>{recipe.rating.toFixed(1)}
+                            <div className="d-flex justify-content-between align-items-center mb-3">
+                                <h5 className="fw-bold mb-0">รีวิวและความเห็น ({recipe.reviews?.length || 0})</h5>
+                                <span className="badge rounded-pill bg-light text-warning border px-2.5 py-1 fw-bold">
+                                    ★ {recipe.rating.toFixed(1)}
                                 </span>
-                            </h5>
+                            </div>
 
                             {/* Review List */}
                             <div className="mb-3" style={{ maxHeight: '220px', overflowY: 'auto' }}>
                                 {recipe.reviews && recipe.reviews.length > 0 ? (
                                     recipe.reviews.map((rev, index) => (
-                                        <div key={index} className="border-bottom pb-2 mb-2">
-                                            <div className="d-flex justify-content-between align-items-center">
-                                                <strong className="small">{rev.username}</strong>
+                                        <div key={index} className="border-bottom pb-2.5 mb-2.5">
+                                            <div className="d-flex justify-content-between align-items-center mb-1">
+                                                <div className="d-flex align-items-center gap-2">
+                                                    <div className="user-avatar-circle" style={{ width: '24px', height: '24px', fontSize: '0.75rem' }}>
+                                                        {rev.username.charAt(0).toUpperCase()}
+                                                    </div>
+                                                    <strong className="small text-dark">{rev.username}</strong>
+                                                </div>
                                                 <div className="rating small">
                                                     {[...Array(5)].map((_, i) => (
-                                                        <i key={i} className={`fas fa-star ${i < rev.rating ? 'text-warning' : 'text-muted'}`}></i>
+                                                        <i key={i} className={`fas fa-star ${i < rev.rating ? 'text-warning' : 'text-muted'}`} style={{ fontSize: '0.7rem' }}></i>
                                                     ))}
                                                 </div>
                                             </div>
-                                            <p className="mb-0 text-muted small mt-1">{rev.comment}</p>
+                                            <p className="mb-0 text-muted small ps-4">{rev.comment}</p>
                                         </div>
                                     ))
                                 ) : (
-                                    <p className="text-muted small">ยังไม่มีรีวิว มาร่วมแบ่งปันรสชาติเป็นคนแรก!</p>
+                                    <p className="text-muted small text-center py-3">ยังไม่มีรีวิว มาร่วมแบ่งปันรสชาติเป็นคนแรก!</p>
                                 )}
                             </div>
 
                             {/* Review Form */}
                             {currentUser && currentUser.role === 'member' && recipe.authorId !== currentUser.id && (
                                 <form onSubmit={handleReviewSubmit} className="pt-3 border-top">
-                                    <h6 className="fw-bold small">{userReview ? 'แก้ไขรีวิวของคุณ' : 'เขียนรีวิว'}</h6>
+                                    <h6 className="fw-bold small mb-2">{userReview ? 'แก้ไขรีวิวของคุณ' : 'เขียนรีวิวสูตรนี้'}</h6>
                                     <div className="mb-2">
                                         <select 
-                                            className="form-select form-select-sm rounded-pill"
+                                            className="form-select form-select-sm rounded-pill shadow-none"
                                             value={reviewData.rating}
                                             onChange={(e) => setReviewData({...reviewData, rating: parseInt(e.target.value)})}
                                         >
@@ -264,7 +301,7 @@ export default function RecipeDetailPage() {
                                     </div>
                                     <div className="mb-2">
                                         <textarea
-                                            className="form-control form-control-sm rounded-3"
+                                            className="form-control form-control-sm rounded-3 shadow-none"
                                             rows="2"
                                             placeholder="บอกเล่าเคล็ดลับหรือรสชาติ..."
                                             value={reviewData.comment}

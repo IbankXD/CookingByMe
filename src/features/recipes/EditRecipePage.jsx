@@ -281,16 +281,14 @@ export default function EditRecipePage() {
                                 <h5 className="fw-bold mb-3">
                                     <i className="fas fa-tags text-primary me-2"></i> หมวดหมู่ & แท็ก
                                 </h5>
-                                <div className="d-flex flex-wrap gap-1">
+                                <div className="d-flex flex-wrap gap-1.5">
                                     {categories.map(cat => {
                                         const selected = formData.tags.includes(cat);
                                         return (
                                             <button
                                                 key={cat}
                                                 type="button"
-                                                className={`btn btn-sm rounded-pill transition-all ${
-                                                    selected ? 'btn-primary' : 'btn-outline-secondary'
-                                                }`}
+                                                className={`tag-pill border-0 px-3 py-1.5 ${selected ? 'active' : ''}`}
                                                 onClick={() => toggleTag(cat)}
                                             >
                                                 {selected && <i className="fas fa-check me-1"></i>}

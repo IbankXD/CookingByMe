@@ -2,10 +2,19 @@ import React, { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useRecipes } from '../../context/RecipeContext';
 
-const commonIngredients = [
-    'ไข่ไก่', 'หมูสับ', 'เนื้อไก่', 'กุ้งสด', 'ใบกะเพรา', 
-    'กระเทียม', 'พริก', 'มะนาว', 'วุ้นเส้น', 'เส้นผัดไทย', 
-    'กะทิ', 'เห็ดฟาง', 'ถั่วงอก', 'น้ำปลา', 'น้ำตาลปี๊บ'
+const commonIngredientsGrouped = [
+    {
+        category: 'เนื้อสัตว์ & โปรตีน',
+        items: ['ไข่ไก่', 'หมูสับ', 'เนื้อไก่', 'กุ้งสด', 'หมูกรอบ', 'เต้าหู้เหลือง']
+    },
+    {
+        category: 'ผัก & สมุนไพร',
+        items: ['ใบกะเพรา', 'กระเทียม', 'พริก', 'มะนาว', 'หอมใหญ่', 'มะเขือเทศ', 'ถั่วงอก', 'ใบโหระพา', 'ข่า', 'ตะไคร้']
+    },
+    {
+        category: 'เส้น & เครื่องปรุง',
+        items: ['วุ้นเส้น', 'เส้นผัดไทย', 'ข้าวสวย', 'กะทิ', 'น้ำปลา', 'น้ำตาลปี๊บ', 'น้ำมันหอย', 'น้ำพริกเผา']
+    }
 ];
 
 export default function FridgePage() {
@@ -47,7 +56,6 @@ export default function FridgePage() {
             const missingList = [];
 
             recipe.ingredients.forEach(ingredientStr => {
-                // Check if any selected ingredient matches this ingredient line
                 const isMatched = selectedIngredients.some(userIng => 
                     ingredientStr.toLowerCase().includes(userIng.toLowerCase())
                 );
@@ -76,92 +84,106 @@ export default function FridgePage() {
 
     return (
         <div className="fridge-page">
-            <div className="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+            {/* Header */}
+            <div className="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
                 <div>
-                    <h2 className="mb-1 d-flex align-items-center gap-2">
-                        <span>🧊</span> ตู้เย็นของฉัน (What's in my fridge?)
+                    <div className="d-flex align-items-center gap-2 mb-1">
+                        <span className="badge rounded-pill px-2.5 py-1" style={{ background: '#ECFDF5', color: '#059669', fontWeight: 700, fontSize: '0.75rem' }}>
+                            <i className="fas fa-magic me-1"></i> Smart Matching
+                        </span>
+                    </div>
+                    <h2 className="display-6 fw-extrabold mb-1" style={{ letterSpacing: '-0.03em' }}>
+                        🧊 ตู้เย็นของฉัน (What's in my fridge?)
                     </h2>
                     <p className="text-muted mb-0">
-                        เลือกวัตถุดิบที่คุณมีในตู้เย็น แล้วระบบจะคำนวณเมนูที่ทำได้ทันที!
+                        เลือกหรือพิมพ์วัตถุดิบที่คุณมีในบ้าน แล้วระบบจะจับคู่สูตรอาหารที่พร้อมทำทันที
                     </p>
                 </div>
+
                 {selectedIngredients.length > 0 && (
-                    <button className="btn btn-outline-danger btn-sm rounded-pill" onClick={clearAll}>
-                        <i className="fas fa-trash-alt me-1"></i> ล้างวัตถุดิบทั้งหมด
+                    <button className="btn btn-outline-danger btn-sm rounded-pill px-3 py-1.5" onClick={clearAll}>
+                        <i className="fas fa-trash-alt me-1.5"></i> ล้างวัตถุดิบทั้งหมด
                     </button>
                 )}
             </div>
 
             {/* Ingredient Selector Card */}
-            <div className="card shadow-sm border-0 rounded-4 mb-4" style={{ background: 'rgba(255,255,255,0.9)' }}>
+            <div className="card shadow-sm border-0 rounded-4 mb-4" style={{ background: '#FFFFFF', border: '1px solid #E2E8F0' }}>
                 <div className="card-body p-4">
-                    <label className="form-label fw-bold mb-2">
-                        <i className="fas fa-search me-1 text-primary"></i> เพิ่มวัตถุดิบที่มี:
+                    <label className="form-label fw-bold mb-2 small text-uppercase text-muted" style={{ letterSpacing: '0.05em' }}>
+                        <i className="fas fa-plus-circle me-1" style={{ color: '#EA580C' }}></i> พิมพ์เพิ่มวัตถุดิบที่คุณมี:
                     </label>
                     
                     <form 
                         onSubmit={(e) => { e.preventDefault(); addIngredient(inputItem); }}
-                        className="d-flex gap-2 mb-3"
+                        className="d-flex gap-2 mb-4"
                     >
                         <input
                             type="text"
-                            className="form-control rounded-pill px-3"
-                            placeholder="พิมพ์ชื่อวัตถุดิบ เช่น หมูกรอบ, คะน้า, เต้าหู้ แล้วกด Enter..."
+                            className="form-control rounded-pill px-3.5 shadow-none"
+                            placeholder="พิมพ์ชื่อวัตถุดิบ เช่น กุ้งสด, หมูกรอบ, คะน้า แล้วกด Enter..."
                             value={inputItem}
                             onChange={(e) => setInputItem(e.target.value)}
                         />
-                        <button type="submit" className="btn btn-primary rounded-pill px-4 text-nowrap">
-                            <i className="fas fa-plus me-1"></i> เพิ่ม
+                        <button type="submit" className="btn btn-primary rounded-pill px-4 text-nowrap d-flex align-items-center gap-1.5">
+                            <i className="fas fa-plus"></i>
+                            <span>เพิ่ม</span>
                         </button>
                     </form>
 
-                    {/* Common Quick Tags */}
-                    <div className="mb-3">
-                        <small className="text-muted d-block mb-2">วัตถุดิบยอดนิยม (คลิกเพื่อเลือก/ยกเลิก):</small>
-                        <div className="d-flex flex-wrap gap-1">
-                            {commonIngredients.map(item => {
-                                const active = selectedIngredients.includes(item);
-                                return (
-                                    <button
-                                        key={item}
-                                        type="button"
-                                        className={`btn btn-sm rounded-pill transition-all ${
-                                            active ? 'btn-primary' : 'btn-outline-secondary bg-white'
-                                        }`}
-                                        style={{ fontSize: '0.85rem' }}
-                                        onClick={() => toggleCommon(item)}
-                                    >
-                                        {active && <i className="fas fa-check me-1"></i>}
-                                        {item}
-                                    </button>
-                                );
-                            })}
+                    {/* Common Quick Tags by Category */}
+                    <div className="mb-4">
+                        <small className="text-muted fw-bold d-block mb-2">
+                            วัตถุดิบยอดนิยม (คลิกเพื่อเลือกหรือนำออก):
+                        </small>
+                        <div className="d-flex flex-column gap-2.5">
+                            {commonIngredientsGrouped.map(group => (
+                                <div key={group.category} className="d-flex flex-wrap align-items-center gap-1.5">
+                                    <span className="text-secondary small fw-bold me-1" style={{ minWidth: '110px', fontSize: '0.78rem' }}>
+                                        {group.category}:
+                                    </span>
+                                    {group.items.map(item => {
+                                        const isSelected = selectedIngredients.includes(item);
+                                        return (
+                                            <button
+                                                key={item}
+                                                type="button"
+                                                className={`ingredient-chip ${isSelected ? 'selected' : ''}`}
+                                                onClick={() => toggleCommon(item)}
+                                            >
+                                                {isSelected && <i className="fas fa-check text-success" style={{ fontSize: '0.75rem' }}></i>}
+                                                <span>{item}</span>
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+                            ))}
                         </div>
                     </div>
 
                     {/* Selected Ingredients Basket */}
-                    <div className="p-3 rounded-3" style={{ background: '#f8f9fa' }}>
-                        <div className="d-flex justify-content-between align-items-center mb-2">
-                            <span className="fw-bold small text-dark">
-                                <i className="fas fa-shopping-basket me-1 text-success"></i> 
-                                วัตถุดิบในตู้เย็นของคุณ ({selectedIngredients.length} อย่าง):
+                    <div className="p-3.5 rounded-3" style={{ background: '#F8FAFC', border: '1px dashed #CBD5E1' }}>
+                        <div className="d-flex justify-content-between align-items-center mb-2.5">
+                            <span className="fw-bold small text-dark d-flex align-items-center gap-1.5">
+                                <i className="fas fa-basket-shopping" style={{ color: '#059669' }}></i> 
+                                ของในตู้เย็นที่คุณเลือกไว้ ({selectedIngredients.length} รายการ):
                             </span>
                         </div>
                         {selectedIngredients.length === 0 ? (
-                            <p className="text-muted small mb-0">ยังไม่ได้เลือกวัตถุดิบ ลองคลิกที่ปุ่มด้านบนได้เลย!</p>
+                            <p className="text-muted small mb-0">ยังไม่ได้เลือกวัตถุดิบ ลองคลิกที่ปุ่มด้านบนได้เลยครับ!</p>
                         ) : (
                             <div className="d-flex flex-wrap gap-2">
                                 {selectedIngredients.map(item => (
                                     <span 
                                         key={item} 
-                                        className="badge bg-success bg-opacity-75 text-white d-flex align-items-center gap-2 px-3 py-2 rounded-pill shadow-sm"
-                                        style={{ fontSize: '0.9rem' }}
+                                        className="badge bg-white text-dark border d-flex align-items-center gap-2 px-3 py-2 rounded-pill shadow-xs"
+                                        style={{ fontSize: '0.875rem', fontWeight: 600 }}
                                     >
-                                        {item}
+                                        <span>{item}</span>
                                         <i 
-                                            className="fas fa-times-circle cursor-pointer" 
-                                            style={{ cursor: 'pointer' }}
+                                            className="fas fa-circle-xmark text-muted hover-danger cursor-pointer" 
                                             onClick={() => removeIngredient(item)}
+                                            title="นำออก"
                                         ></i>
                                     </span>
                                 ))}
@@ -173,54 +195,59 @@ export default function FridgePage() {
 
             {/* Results Section */}
             <div>
-                <h4 className="mb-3 d-flex align-items-center gap-2">
-                    <i className="fas fa-utensils text-warning"></i> 
-                    เมนูที่แนะนำจากวัตถุดิบของคุณ 
-                    <span className="badge bg-secondary rounded-pill fs-6">{matchedRecipes.length} เมนู</span>
-                </h4>
+                <div className="d-flex align-items-center justify-content-between mb-3">
+                    <h4 className="fw-bold mb-0 d-flex align-items-center gap-2">
+                        <i className="fas fa-utensils" style={{ color: '#EA580C' }}></i> 
+                        <span>เมนูที่ทำได้จากของในตู้เย็น</span>
+                        <span className="badge rounded-pill bg-light text-dark border fs-6">{matchedRecipes.length}</span>
+                    </h4>
+                </div>
 
                 {matchedRecipes.length === 0 ? (
-                    <div className="text-center py-5 bg-white rounded-4 shadow-sm p-4">
-                        <span style={{ fontSize: '3rem' }}>🥣</span>
-                        <h5 className="text-muted mt-3">ยังไม่พบเมนูที่ตรงกับวัตถุดิบที่เลือก</h5>
-                        <p className="text-muted small">ลองเพิ่มวัตถุดิบพื้นฐาน เช่น ไข่ไก่, หมูสับ หรือน้ำปลา ดูสิครับ!</p>
+                    <div className="text-center py-5 bg-white rounded-4 border p-4 shadow-sm">
+                        <span style={{ fontSize: '3.5rem' }}>🥣</span>
+                        <h5 className="fw-bold text-dark mt-3 mb-1">ยังไม่พบเมนูที่ตรงกับวัตถุดิบที่เลือก</h5>
+                        <p className="text-muted small mb-0">ลองเพิ่มวัตถุดิบพื้นฐาน เช่น ไข่ไก่, หมูสับ, หรือเครื่องปรุงรส</p>
                     </div>
                 ) : (
                     <div className="row g-4">
                         {matchedRecipes.map(recipe => (
-                            <div key={recipe.id} className="col-md-6 col-lg-4">
-                                <div className="card recipe-card h-100 shadow-sm border-0 position-relative">
+                            <div key={recipe.id} className="col-12 col-md-6 col-lg-4">
+                                <div className="card recipe-card h-100 position-relative">
                                     {/* Match Badge */}
                                     <div 
-                                        className={`position-absolute top-0 end-0 m-3 badge rounded-pill px-3 py-2 shadow-sm ${
-                                            recipe.isFullMatch ? 'bg-success' : recipe.isPartialMatch ? 'bg-warning text-dark' : 'bg-info text-dark'
-                                        }`}
-                                        style={{ zIndex: 10, fontSize: '0.85rem' }}
+                                        className="position-absolute top-0 end-0 m-3 badge rounded-pill px-3 py-1.5 shadow-sm"
+                                        style={{ 
+                                            zIndex: 10, 
+                                            fontSize: '0.8rem',
+                                            fontWeight: 700,
+                                            background: recipe.isFullMatch ? '#059669' : recipe.isPartialMatch ? '#F59E0B' : '#64748B',
+                                            color: '#FFFFFF'
+                                        }}
                                     >
                                         {recipe.isFullMatch ? '🟢 วัตถุดิบครบ 100%' : `🟡 วัตถุดิบตรง ${recipe.matchPercent}%`}
                                     </div>
 
                                     {/* Image */}
-                                    <Link to={`/recipes/${recipe.id}`} className="text-decoration-none">
-                                        <div className="recipe-image-container position-relative" style={{ height: '180px', overflow: 'hidden' }}>
-                                            {recipe.image && recipe.image.startsWith('http') ? (
+                                    <div className="recipe-image-wrap">
+                                        <Link to={`/recipes/${recipe.id}`}>
+                                            {recipe.image && (recipe.image.startsWith('http') || recipe.image.startsWith('data:image')) ? (
                                                 <img 
                                                     src={recipe.image} 
                                                     alt={recipe.title} 
-                                                    className="w-100 h-100 object-fit-cover transition-all"
-                                                    style={{ objectFit: 'cover' }}
+                                                    loading="lazy"
                                                 />
                                             ) : (
-                                                <div className="recipe-image h-100">
+                                                <div className="recipe-image-fallback">
                                                     {recipe.image || recipe.emoji || '🍽️'}
                                                 </div>
                                             )}
-                                        </div>
-                                    </Link>
+                                        </Link>
+                                    </div>
 
-                                    <div className="card-body d-flex flex-column">
+                                    <div className="card-body p-3.5 d-flex flex-column">
                                         <h5 className="card-title fw-bold mb-1">
-                                            <Link to={`/recipes/${recipe.id}`} className="text-dark text-decoration-none">
+                                            <Link to={`/recipes/${recipe.id}`} className="text-dark text-decoration-none hover-primary">
                                                 {recipe.title}
                                             </Link>
                                         </h5>
@@ -228,18 +255,36 @@ export default function FridgePage() {
                                             {recipe.description}
                                         </p>
 
-                                        {/* Missing Ingredients Preview */}
-                                        <div className="mb-3 mt-auto p-2 rounded-2 bg-light small">
+                                        {/* Match progress bar */}
+                                        <div className="mb-3">
+                                            <div className="d-flex justify-content-between text-muted small mb-1" style={{ fontSize: '0.75rem' }}>
+                                                <span>ความพร้อมของวัตถุดิบ</span>
+                                                <span className="fw-bold text-dark">{recipe.matchPercent}%</span>
+                                            </div>
+                                            <div className="match-meter">
+                                                <div 
+                                                    className="match-meter-fill"
+                                                    style={{ 
+                                                        width: `${recipe.matchPercent}%`,
+                                                        background: recipe.isFullMatch ? '#059669' : recipe.isPartialMatch ? '#F59E0B' : '#94A3B8'
+                                                    }}
+                                                ></div>
+                                            </div>
+                                        </div>
+
+                                        {/* Missing Ingredients Box */}
+                                        <div className="mb-3 mt-auto p-2.5 rounded-3 bg-light border small">
                                             {recipe.isFullMatch ? (
-                                                <span className="text-success fw-bold">
-                                                    <i className="fas fa-check-circle me-1"></i> วัตถุดิบครบถ้วน ทำได้เลย!
+                                                <span className="text-success fw-bold d-flex align-items-center gap-1">
+                                                    <i className="fas fa-check-circle"></i>
+                                                    <span>วัตถุดิบครบถ้วน พร้อมเริ่มปรุงทันที!</span>
                                                 </span>
                                             ) : (
                                                 <div>
-                                                    <span className="text-danger fw-bold d-block mb-1">
-                                                        <i className="fas fa-exclamation-circle me-1"></i> ขาดอีก {recipe.missingList.length} อย่าง:
+                                                    <span className="text-danger fw-bold d-block mb-1" style={{ fontSize: '0.78rem' }}>
+                                                        <i className="fas fa-circle-exclamation me-1"></i> ขาดอีก {recipe.missingList.length} อย่าง:
                                                     </span>
-                                                    <span className="text-muted text-truncate d-block">
+                                                    <span className="text-muted d-block text-truncate" style={{ fontSize: '0.78rem' }}>
                                                         {recipe.missingList.slice(0, 2).join(', ')}
                                                         {recipe.missingList.length > 2 && ` และอีก ${recipe.missingList.length - 2} อย่าง`}
                                                     </span>
@@ -247,7 +292,7 @@ export default function FridgePage() {
                                             )}
                                         </div>
 
-                                        <div className="d-flex justify-content-between align-items-center pt-2 border-top">
+                                        <div className="d-flex justify-content-between align-items-center pt-2.5 border-top">
                                             <button 
                                                 className={`btn btn-sm ${userFavoritesList.includes(recipe.id) ? 'btn-danger' : 'btn-outline-danger'} rounded-circle`}
                                                 onClick={() => toggleFavorite(recipe.id)}
@@ -256,8 +301,9 @@ export default function FridgePage() {
                                             >
                                                 <i className="fas fa-heart"></i>
                                             </button>
-                                            <Link to={`/recipes/${recipe.id}`} className="btn btn-primary btn-sm rounded-pill px-3">
-                                                ดูวิธีทำ <i className="fas fa-arrow-right ms-1"></i>
+                                            <Link to={`/recipes/${recipe.id}`} className="btn btn-primary btn-sm rounded-pill px-3.5 d-inline-flex align-items-center gap-1.5">
+                                                <span>เข้าดูสูตร</span>
+                                                <i className="fas fa-arrow-right" style={{ fontSize: '0.7rem' }}></i>
                                             </Link>
                                         </div>
                                     </div>

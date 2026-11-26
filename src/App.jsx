@@ -24,13 +24,13 @@ function MainLayout() {
     return (
         <div className="min-vh-100 d-flex flex-column">
             <Navbar />
-            <div className="container-fluid flex-grow-1">
-                <div className="row">
-                    <div className="col-md-3 col-lg-2 p-0">
+            <div className="container-fluid flex-grow-1 px-2 px-md-3">
+                <div className="row g-2 g-md-3">
+                    <div className="col-md-4 col-lg-3 col-xl-2">
                         <Sidebar />
                     </div>
-                    <div className="col-md-9 col-lg-10">
-                        <main className="content-area shadow-sm">
+                    <div className="col-md-8 col-lg-9 col-xl-10">
+                        <main className="content-area">
                             <Outlet />
                         </main>
                     </div>

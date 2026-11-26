@@ -15,7 +15,6 @@ export default function AuthPage() {
     });
     const [error, setError] = useState('');
 
-    // If already logged in, redirect to home
     React.useEffect(() => {
         if (currentUser) {
             navigate('/');
@@ -58,30 +57,38 @@ export default function AuthPage() {
     };
 
     return (
-        <div className="container-fluid d-flex align-items-center justify-content-center min-vh-100 py-5">
-            <div className="login-container p-4 p-md-5 shadow-lg" style={{ maxWidth: '480px', width: '100%' }}>
+        <div className="container-fluid d-flex align-items-center justify-content-center min-vh-100 py-5" style={{ background: '#FAF8F5' }}>
+            <div className="login-container p-4 p-md-5" style={{ maxWidth: '460px', width: '100%' }}>
                 <div className="text-center mb-4">
-                    <span style={{ fontSize: '3.5rem' }}>🍳</span>
-                    <h2 className="h3 fw-bold mt-2 mb-1">{isLogin ? 'เข้าสู่ระบบ' : 'สมัครสมาชิกใหม่'}</h2>
-                    <p className="text-muted small">CookingByMe - ระบบจัดการสูตรอาหารระดับมืออาชีพ</p>
+                    <div className="d-inline-flex align-items-center justify-content-center p-3 rounded-4 mb-3" 
+                         style={{ background: 'linear-gradient(135deg, #FFEDD5 0%, #FED7AA 100%)', boxShadow: '0 4px 12px rgba(234, 88, 12, 0.15)' }}>
+                        <span style={{ fontSize: '2.5rem' }}>🍳</span>
+                    </div>
+                    <h2 className="h4 fw-extrabold mb-1" style={{ letterSpacing: '-0.02em', color: '#0F172A' }}>
+                        {isLogin ? 'ยินดีต้อนรับกลับมา' : 'สร้างบัญชีเชฟใหม่'}
+                    </h2>
+                    <p className="text-muted small mb-0">CookingByMe - ระบบผู้ช่วยและจัดการสูตรอาหาร</p>
                 </div>
 
                 {error && (
-                    <div className="alert alert-danger py-2 small" role="alert">
-                        <i className="fas fa-exclamation-triangle me-1"></i> {error}
+                    <div className="alert alert-danger py-2.5 px-3 rounded-3 small mb-3 d-flex align-items-center gap-2" role="alert">
+                        <i className="fas fa-triangle-exclamation"></i>
+                        <span>{error}</span>
                     </div>
                 )}
 
                 <form onSubmit={handleSubmit}>
                     <div className="mb-3">
-                        <label className="form-label small fw-bold">ชื่อผู้ใช้ (Username)</label>
+                        <label className="form-label small fw-bold text-dark">ชื่อผู้ใช้ (Username)</label>
                         <div className="input-group">
-                            <span className="input-group-text bg-light"><i className="fas fa-user text-muted"></i></span>
+                            <span className="input-group-text bg-light border-end-0 text-muted ps-3">
+                                <i className="fas fa-user"></i>
+                            </span>
                             <input
                                 type="text"
-                                className="form-control"
+                                className="form-control border-start-0 ps-2 shadow-none"
                                 id="username"
-                                placeholder="กรอกชื่อผู้ใช้..."
+                                placeholder="เช่น admin, member1..."
                                 value={formData.username}
                                 onChange={handleChange}
                                 required
@@ -90,14 +97,16 @@ export default function AuthPage() {
                     </div>
 
                     <div className="mb-3">
-                        <label className="form-label small fw-bold">รหัสผ่าน (Password)</label>
+                        <label className="form-label small fw-bold text-dark">รหัสผ่าน (Password)</label>
                         <div className="input-group">
-                            <span className="input-group-text bg-light"><i className="fas fa-lock text-muted"></i></span>
+                            <span className="input-group-text bg-light border-end-0 text-muted ps-3">
+                                <i className="fas fa-lock"></i>
+                            </span>
                             <input
                                 type="password"
-                                className="form-control"
+                                className="form-control border-start-0 ps-2 shadow-none"
                                 id="password"
-                                placeholder="กรอกรหัสผ่าน..."
+                                placeholder="กรอกรหัสผ่านของคุณ..."
                                 value={formData.password}
                                 onChange={handleChange}
                                 required
@@ -108,12 +117,14 @@ export default function AuthPage() {
                     {!isLogin && (
                         <>
                             <div className="mb-3">
-                                <label className="form-label small fw-bold">อีเมล (Email)</label>
+                                <label className="form-label small fw-bold text-dark">อีเมล (Email)</label>
                                 <div className="input-group">
-                                    <span className="input-group-text bg-light"><i className="fas fa-envelope text-muted"></i></span>
+                                    <span className="input-group-text bg-light border-end-0 text-muted ps-3">
+                                        <i className="fas fa-envelope"></i>
+                                    </span>
                                     <input
                                         type="email"
-                                        className="form-control"
+                                        className="form-control border-start-0 ps-2 shadow-none"
                                         id="email"
                                         placeholder="example@mail.com"
                                         value={formData.email}
@@ -123,12 +134,14 @@ export default function AuthPage() {
                                 </div>
                             </div>
                             <div className="mb-3">
-                                <label className="form-label small fw-bold">เบอร์โทรศัพท์ (Phone)</label>
+                                <label className="form-label small fw-bold text-dark">เบอร์โทรศัพท์ (Phone)</label>
                                 <div className="input-group">
-                                    <span className="input-group-text bg-light"><i className="fas fa-phone text-muted"></i></span>
+                                    <span className="input-group-text bg-light border-end-0 text-muted ps-3">
+                                        <i className="fas fa-phone"></i>
+                                    </span>
                                     <input
                                         type="tel"
-                                        className="form-control"
+                                        className="form-control border-start-0 ps-2 shadow-none"
                                         id="phone"
                                         placeholder="08X-XXX-XXXX"
                                         value={formData.phone}
@@ -140,27 +153,31 @@ export default function AuthPage() {
                         </>
                     )}
 
-                    <button type="submit" className="btn btn-primary w-100 rounded-pill py-2.5 shadow-sm fw-bold mb-3">
-                        {isLogin ? 'เข้าสู่ระบบ' : 'ลงทะเบียน'}
+                    <button type="submit" className="btn btn-primary w-100 rounded-pill py-2.5 shadow-sm fw-bold mb-3 mt-1">
+                        {isLogin ? 'เข้าสู่ระบบ' : 'สร้างบัญชีผู้ใช้งาน'}
                     </button>
                 </form>
 
                 {/* Quick Demo Accounts for Portfolio Reviewers */}
-                <div className="p-3 bg-light rounded-3 mb-3 border">
-                    <div className="small fw-bold text-muted mb-2">
-                        <i className="fas fa-key me-1 text-warning"></i> บัญชีทดสอบสำหรับ Reviewer (คลิกเพื่อกรอก):
+                <div className="p-3 rounded-3 mb-3 border" style={{ background: '#F8FAFC' }}>
+                    <div className="d-flex align-items-center justify-content-between mb-2">
+                        <span className="small fw-bold text-secondary" style={{ fontSize: '0.75rem' }}>
+                            <i className="fas fa-key me-1 text-warning"></i> บัญชีทดสอบสำหรับ Reviewer:
+                        </span>
                     </div>
                     <div className="d-flex gap-2">
                         <button 
                             type="button" 
-                            className="btn btn-outline-primary btn-sm flex-fill"
+                            className="btn btn-sm btn-outline-primary flex-fill rounded-pill py-1.5 fw-bold"
+                            style={{ fontSize: '0.8rem' }}
                             onClick={() => fillDemoAccount('admin', 'admin123')}
                         >
                             👑 Admin
                         </button>
                         <button 
                             type="button" 
-                            className="btn btn-outline-secondary btn-sm flex-fill"
+                            className="btn btn-sm btn-outline-secondary flex-fill rounded-pill py-1.5 fw-bold"
+                            style={{ fontSize: '0.8rem' }}
                             onClick={() => fillDemoAccount('member1', 'member123')}
                         >
                             👤 Member
@@ -171,13 +188,13 @@ export default function AuthPage() {
                 <div className="text-center">
                     <button
                         type="button"
-                        className="btn btn-link text-decoration-none small text-muted"
+                        className="btn btn-link text-decoration-none small text-muted py-0"
                         onClick={() => {
                             setIsLogin(!isLogin);
                             setError('');
                         }}
                     >
-                        {isLogin ? 'ยังไม่มีบัญชีผู้ใช้? คลิกที่นี่เพื่อสมัครสมาชิก' : 'มีบัญชีอยู่แล้ว? คลิกที่นี่เพื่อเข้าสู่ระบบ'}
+                        {isLogin ? 'ยังไม่มีบัญชีเชฟ? คลิกที่นี่เพื่อสมัครสมาชิก' : 'มีบัญชีอยู่แล้ว? คลิกที่นี่เพื่อเข้าสู่ระบบ'}
                     </button>
                 </div>
             </div>

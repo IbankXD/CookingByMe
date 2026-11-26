@@ -8,20 +8,23 @@ export default function Sidebar() {
     if (!currentUser) return null;
 
     const menuItems = [
-        { to: '/', icon: 'fas fa-home', label: 'หน้าหลัก', roles: ['admin', 'member'] },
+        { to: '/', icon: 'fas fa-compass', label: 'หน้าหลักสำรวจ', roles: ['admin', 'member'] },
         { to: '/recipes', icon: 'fas fa-book-open', label: 'สูตรอาหารทั้งหมด', roles: ['admin', 'member'] },
-        { to: '/fridge', icon: 'fas fa-snowflake', label: 'ตู้เย็นของฉัน (แนะนำเมนู)', badge: 'แนะนำ!', roles: ['admin', 'member'] },
-        { to: '/recipes/new', icon: 'fas fa-plus-circle', label: 'เพิ่มสูตรใหม่', roles: ['admin', 'member'] },
+        { to: '/fridge', icon: 'fas fa-snowflake', label: 'ตู้เย็นของฉัน', badge: 'AI Match', roles: ['admin', 'member'] },
+        { to: '/recipes/new', icon: 'fas fa-circle-plus', label: 'สร้างสูตรอาหาร', roles: ['admin', 'member'] },
         { to: '/favorites', icon: 'fas fa-heart', label: 'รายการโปรด', roles: ['member'] },
-        { to: '/categories', icon: 'fas fa-tags', label: 'จัดการหมวดหมู่', roles: ['admin'] }
+        { to: '/categories', icon: 'fas fa-layer-group', label: 'จัดการหมวดหมู่', roles: ['admin'] }
     ];
 
     return (
-        <div className="sidebar shadow-sm">
-            <h6 className="text-uppercase text-muted fw-bold mb-3 px-2" style={{ letterSpacing: '1px', fontSize: '0.8rem' }}>
-                เมนูหลัก
-            </h6>
-            <div className="list-group list-group-flush gap-1">
+        <aside className="sidebar">
+            <div className="d-flex align-items-center justify-content-between mb-3 px-2">
+                <span className="text-uppercase fw-bold text-muted" style={{ letterSpacing: '0.08em', fontSize: '0.72rem' }}>
+                    เมนูการใช้งาน
+                </span>
+            </div>
+
+            <nav className="d-flex flex-column gap-1">
                 {menuItems
                     .filter(item => item.roles.includes(currentUser.role))
                     .map(item => (
@@ -29,32 +32,41 @@ export default function Sidebar() {
                             key={item.to}
                             to={item.to}
                             end={item.to === '/'}
-                            className={({ isActive }) => 
-                                `list-group-item list-group-item-action d-flex align-items-center justify-content-between rounded-3 py-2 px-3 border-0 transition-all ${
-                                    isActive ? 'active shadow-sm fw-bold' : 'text-dark'
-                                }`
-                            }
+                            className={({ isActive }) => `nav-item-link ${isActive ? 'active' : ''}`}
                         >
                             <div className="d-flex align-items-center">
-                                <i className={`${item.icon} me-2.5 text-center`} style={{ width: '22px' }}></i>
+                                <i className={`${item.icon} me-2.5 text-center`} style={{ width: '20px', fontSize: '1rem' }}></i>
                                 <span>{item.label}</span>
                             </div>
                             {item.badge && (
-                                <span className="badge bg-danger rounded-pill small" style={{ fontSize: '0.65rem' }}>
+                                <span 
+                                    className="badge badge-sidebar rounded-pill" 
+                                    style={{ 
+                                        fontSize: '0.65rem', 
+                                        fontWeight: 700, 
+                                        padding: '0.25rem 0.5rem',
+                                        background: 'linear-gradient(135deg, #10B981 0%, #059669 100%)',
+                                        color: '#FFFFFF'
+                                    }}
+                                >
                                     {item.badge}
                                 </span>
                             )}
                         </NavLink>
                     ))
                 }
-            </div>
+            </nav>
 
-            <div className="mt-4 p-3 rounded-3 text-center" style={{ background: 'rgba(102, 126, 234, 0.1)', border: '1px dashed #667eea' }}>
-                <span style={{ fontSize: '1.5rem' }}>💡</span>
-                <p className="small text-muted mb-0 mt-1">
-                    มีของในตู้เย็นไม่รู้จะทำอะไร? ลองกด <strong>ตู้เย็นของฉัน</strong> ดูสิ!
+            {/* Smart Assistant Card */}
+            <div className="sidebar-tip-card">
+                <div className="d-inline-flex p-2 rounded-circle mb-2" style={{ background: '#FFEDD5', color: '#EA580C', fontSize: '1.2rem' }}>
+                    💡
+                </div>
+                <h6 className="fw-bold mb-1" style={{ fontSize: '0.85rem', color: '#9A3412' }}>ผู้ช่วยประจำครัว</h6>
+                <p className="small text-muted mb-0" style={{ fontSize: '0.75rem', lineHeight: 1.4 }}>
+                    ลองใส่ของใน <strong>ตู้เย็นของฉัน</strong> เพื่อค้นหาเมนูที่ทำได้ทันที ไม่ต้องออกไปซื้อของเพิ่ม!
                 </p>
             </div>
-        </div>
+        </aside>
     );
 }
